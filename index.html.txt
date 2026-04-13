@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog Properti - Rizky dbestpro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .station-grid button.active {
+            background-color: #22c55e !important;
+            color: white !important;
+            border-color: #16a34a !important;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 pb-20 font-sans">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50 p-4 border-b border-slate-100">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-red-600 tracking-tight text-center md:text-left">Rizky dbestpro</h1>
+                <p class="text-[10px] md:text-xs text-slate-500 font-medium uppercase tracking-widest text-center md:text-left">Property Specialist KRL & Multi-Toll Expert</p>
+            </div>
+            
+            <div class="relative flex-1 max-w-md mx-auto md:mx-0 w-full">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
+                <input 
+                    type="text" 
+                    id="searchInput"
+                    placeholder="Cari perumahan..." 
+                    class="w-full pl-10 pr-4 py-2 bg-slate-100 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-red-500 transition-all"
+                >
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 mt-6">
+        <!-- Station Navigation -->
+        <section class="mb-8">
+            <div class="flex items-center gap-2 mb-4">
+                <i data-lucide="train" class="w-5 h-5 text-red-600"></i>
+                <h2 class="font-bold text-lg">Akses Stasiun KRL</h2>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 station-grid" id="stationButtons">
+                <button onclick="filterByStation('Semua')" class="active py-2 px-3 rounded-full text-sm font-semibold transition-all border bg-white text-slate-700 border-slate-200">Semua Lokasi</button>
+                <!-- Buttons will be injected by JS -->
+            </div>
+        </section>
+
+        <!-- Stats & Sort -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <p class="text-sm font-medium text-slate-600" id="propertyCount">
+                Menampilkan <span class="text-red-600 font-bold">0</span> properti
+            </p>
+            
+            <select id="sortOrder" class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                <option value="default">Urutkan Default</option>
+                <option value="price-asc">Harga Terendah</option>
+                <option value="price-desc">Harga Tertinggi</option>
+            </select>
+        </div>
+
+        <!-- Property Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="propertyGrid">
+            <!-- Cards will be injected by JS -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-20 py-10 bg-white border-t border-slate-200 text-center">
+        <p class="font-bold text-slate-800 mb-2">Rizky dbestpro Property Catalog</p>
+        <p class="text-sm text-slate-500">Membantu Anda menemukan hunian impian.</p>
+    </footer>
+
+    <script>
+        const myWhatsAppNumber = "6281234567890"; // GANTI DENGAN NOMOR ANDA
+        
+        const stations = [
+            { name: "Tanah Abang", type: "Header" }, { name: "Palmerah", type: "Header" }, 
+            { name: "Kebayoran", type: "Header" }, { name: "Pondok Kranji", type: "Header" },
+            { name: "Sudimara", type: "Main" }, { name: "Rawabuntu", type: "Main" },
+            { name: "Serpong", type: "Main" }, { name: "Cisauk", type: "Main" },
+            { name: "Jatake", type: "Main" }, { name: "Cicayur", type: "Main" },
+            { name: "Parung Panjang", type: "Main" }, { name: "Cilejit", type: "Main" },
+            { name: "Daru", type: "Main" }, { name: "Tenjo", type: "Main" },
+            { name: "Tigaraksa", type: "Main" }, { name: "Maja", type: "Main" }
+        ];
+
+        const properties = [
+            { name: "South Serpong Residence", station: "Sudimara", price: 1343067500, tiktok: "#", youtube: "#", img: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=500" },
+            { name: "Wangsa Serpong", station: "Rawabuntu", price: 1343067500, tiktok: "#", youtube: "#", img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=500" },
+            { name: "BSD Vireya", station: "Serpong", price: 2500000000, tiktok: "#", youtube: "#", img: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=500" },
+            { name: "Naira Residence", station: "Cisauk", price: 900000000, tiktok: "#", youtube: "#", img: "https://images.unsplash.com/photo-1600566753190-17f0bb2a6c3e?w=500" },
+            { name: "Giantara Serpong City", station: "Cicayur", price: 1200000000, tiktok: "#", youtube: "#", img: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=500" },
+            { name: "Serpong Garden Village", station: "Parung Panjang", price: 500000000, tiktok: "#", youtube: "#", img: "https://images.unsplash.com/photo-1449844908441-8829872d2607?w=500" },
+            { name: "Kamaya Hill", station: "Cilejit", price: 400000000, tiktok: "#", youtube: "#", img: "https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=500" },
+            { name: "Daru Metropolis", station: "Daru", price: 320000000, tiktok: "#", youtube: "#", img: "https://images.unsplash.com/photo-1430285561322-7808604715df?w=500" },
+            { name: "Tenjo City Metropolis", station: "Tenjo", price: 250000000, tiktok: "#", youtube: "#", img: "https://images.unsplash.com/photo-1494526585184-9d22f30d751c?w=500" },
+            { name: "Permata Mutiara Maja", station: "Maja", price: 200000000, tiktok: "#", youtube: "#", img: "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?w=500" }
+        ];
+
+        let currentStation = "Semua";
+        let currentSearch = "";
+        let currentSort = "default";
+
+        function renderStations() {
+            const container = document.getElementById('stationButtons');
+            stations.forEach(s => {
+                const btn = document.createElement('button');
+                btn.innerText = s.name;
+                btn.className = `py-2 px-3 rounded-full text-sm font-semibold transition-all border ${s.type === 'Header' ? 'bg-slate-50 text-red-600 border-slate-100' : 'bg-white text-slate-700 border-slate-200'}`;
+                btn.onclick = () => filterByStation(s.name);
+                container.appendChild(btn);
+            });
+        }
+
+        function filterByStation(name) {
+            currentStation = name;
+            const btns = document.querySelectorAll('.station-grid button');
+            btns.forEach(b => {
+                if(b.innerText === name) b.classList.add('active');
+                else b.classList.remove('active');
+            });
+            renderProperties();
+        }
+
+        function renderProperties() {
+            const grid = document.getElementById('propertyGrid');
+            let filtered = properties.filter(p => {
+                const matchStation = currentStation === "Semua" || p.station === currentStation;
+                const matchSearch = p.name.toLowerCase().includes(currentSearch.toLowerCase());
+                return matchStation && matchSearch;
+            });
+
+            if (currentSort === 'price-asc') filtered.sort((a,b) => a.price - b.price);
+            if (currentSort === 'price-desc') filtered.sort((a,b) => b.price - a.price);
+
+            document.getElementById('propertyCount').innerHTML = `Menampilkan <span class="text-red-600 font-bold">${filtered.length}</span> properti ${currentStation !== 'Semua' ? 'di <span class="text-green-600">'+currentStation+'</span>' : ''}`;
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all border border-slate-100 group">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="${p.img}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-bold text-red-600 shadow-sm">
+                            ${p.station}
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg mb-4 leading-tight">${p.name}</h3>
+                        <div class="mb-4">
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Harga Mulai</p>
+                            <p class="text-xl font-extrabold text-red-600">Rp ${p.price.toLocaleString('id-ID')}</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mb-3">
+                            <a href="${p.tiktok}" class="flex items-center justify-center gap-2 bg-slate-900 text-white py-2 rounded-lg text-xs font-semibold hover:opacity-90"><i data-lucide="video" class="w-4 h-4"></i> TikTok</a>
+                            <a href="${p.youtube}" class="flex items-center justify-center gap-2 bg-red-100 text-red-600 py-2 rounded-lg text-xs font-semibold hover:bg-red-200"><i data-lucide="youtube" class="w-4 h-4"></i> YouTube</a>
+                        </div>
+                        <a href="https://wa.me/${myWhatsAppNumber}?text=Halo%20Rizky,%20saya%20tertarik%20dengan%20${encodeURIComponent(p.name)}" 
+                           class="flex items-center justify-center gap-2 w-full bg-green-500 text-white py-3 rounded-xl font-bold hover:bg-green-600 transition-colors shadow-md">
+                            <i data-lucide="message-circle" class="w-5 h-5"></i> Chat WhatsApp
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        document.getElementById('searchInput').oninput = (e) => { currentSearch = e.target.value; renderProperties(); };
+        document.getElementById('sortOrder').onchange = (e) => { currentSort = e.target.value; renderProperties(); };
+
+        window.onload = () => {
+            renderStations();
+            renderProperties();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
